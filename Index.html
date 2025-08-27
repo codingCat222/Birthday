@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Surprise</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            position: relative;
+            padding: 20px;
+        }
+        
+        .login-form {
+            padding: 20px;
+            transition: transform 0.5s ease;
+        }
+        
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #ff5e7d;
+            font-size: 28px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            border-color: #ff5e7d;
+            outline: none;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(to right, #ff5e7d, #ff8a5c);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 94, 125, 0.4);
+        }
+        
+        .error-message {
+            color: #ff3860;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        /* Birthday Page Styles */
+        .birthday-page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transform: translateY(-100%);
+            transition: transform 0.8s ease;
+            z-index: 10;
+            overflow-y: auto;
+        }
+        
+        .birthday-page.active {
+            transform: translateY(0);
+        }
+        
+        .birthday-title {
+            font-size: 32px;
+            color: #ff5e7d;
+            text-align: center;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .birthday-subtitle {
+            font-size: 16px;
+            color: #555;
+            text-align: center;
+            margin-bottom: 20px;
+            max-width: 90%;
+        }
+        
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+            width: 100%;
+        }
+        
+        .card {
+            width: 130px;
+            height: 170px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s;
+        }
+        
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .card-front, .card-back {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card-front {
+            background: linear-gradient(135deg, #ff5e7d 0%, #ff8a5c 100%);
+            color: white;
+        }
+        
+        .card-back {
+            background: white;
+            color: #ff5e7d;
+            transform: rotateY(180deg);
+            padding: 15px;
+            text-align: center;
+            font-size: 14px;
+            overflow-y: auto;
+        }
+        
+        .card-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+        
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .music-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px 0;
+            gap: 10px;
+        }
+        
+        .music-btn {
+            padding: 8px 15px;
+            background: linear-gradient(to right, #ff5e7d, #ff8a5c);
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .logout-btn {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: linear-gradient(to right, #ff5e7d, #ff8a5c);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .logout-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .hearts {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: #ff5e7d;
+            opacity: 0.7;
+            animation: floatHeart 8s linear infinite;
+        }
+        
+        @keyframes floatHeart {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0.7;
+            }
+            80% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .instructions {
+            text-align: center;
+            margin-top: 10px;
+            color: #555;
+            font-style: italic;
+            font-size: 14px;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 500px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .login-form {
+                padding: 15px;
+            }
+            
+            h2 {
+                font-size: 24px;
+            }
+            
+            .birthday-title {
+                font-size: 28px;
+            }
+            
+            .birthday-subtitle {
+                font-size: 14px;
+            }
+            
+            .cards-container {
+                gap: 10px;
+            }
+            
+            .card {
+                width: 110px;
+                height: 150px;
+            }
+            
+            .card-icon {
+                font-size: 32px;
+            }
+            
+            .card-title {
+                font-size: 14px;
+            }
+            
+            .card-back {
+                font-size: 12px;
+                padding: 10px;
+            }
+        }
+        
+        @media (max-width: 350px) {
+            .card {
+                width: 100px;
+                height: 140px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Form -->
+        <div class="login-form" id="loginForm">
+            <h2>Welcome to Your Birthday Surprise!</h2>
+            <div class="input-group">
+                <label for="username">Your Name</label>
+                <input type="text" id="username" placeholder="Enter your name" required>
+                <div class="error-message" id="usernameError">Please enter your name</div>
+            </div>
+            <div class="input-group">
+                <label for="password">Magic Word</label>
+                <input type="password" id="password" placeholder="Enter birthday" required>
+                <div class="error-message" id="passwordError">Please enter the magic word</div>
+            </div>
+            <button class="btn" id="loginBtn">See Your Surprise</button>
+        </div>
+        
+        <!-- Birthday Page -->
+        <div class="birthday-page" id="birthdayPage">
+            <h1 class="birthday-title" id="birthdayTitle">Happy Birthday!</h1>
+            <p class="birthday-subtitle">Click on each card to reveal your birthday wishes!</p>
+            
+            <div class="cards-container">
+                <div class="card" id="card1">
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <div class="card-icon"><i class="fas fa-gift"></i></div>
+                            <div class="card-title">Wish #1</div>
+                        </div>
+                        <div class="card-back">
+                            <p>May your day be filled with joy, laughter, and all the things you love the most!</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card" id="card2">
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <div class="card-icon"><i class="fas fa-cake-candles"></i></div>
+                            <div class="card-title">Wish #2</div>
+                        </div>
+                        <div class="card-back">
+                            <p>You shine brighter than birthday candles! May this year bring you endless happiness.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card" id="card3">
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <div class="card-icon"><i class="fas fa-star"></i></div>
+                            <div class="card-title">Wish #3</div>
+                        </div>
+                        <div class="card-back">
+                            <p>You're not just a year older, but a year more amazing! Celebrate yourself today!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="music-controls">
+                <button class="music-btn" id="playBtn">
+                    <i class="fas fa-play"></i> Play Music
+                </button>
+                <button class="music-btn" id="pauseBtn">
+                    <i class="fas fa-pause"></i> Pause Music
+                </button>
+            </div>
+            
+            <p class="instructions">Click on a card to flip it and read the message</p>
+            
+            <button class="logout-btn" id="logoutBtn">Back to Login</button>
+            
+            <div class="hearts" id="heartsContainer"></div>
+            
+            <!-- Audio element for birthday song -->
+            <audio id="birthdaySong" loop>
+                <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+                Your browser does not support the audio element.
+            </audio>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('loginForm');
+            const birthdayPage = document.getElementById('birthdayPage');
+            const loginBtn = document.getElementById('loginBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const usernameError = document.getElementById('usernameError');
+            const passwordError = document.getElementById('passwordError');
+            const birthdayTitle = document.getElementById('birthdayTitle');
+            const cards = document.querySelectorAll('.card');
+            const heartsContainer = document.getElementById('heartsContainer');
+            const playBtn = document.getElementById('playBtn');
+            const pauseBtn = document.getElementById('pauseBtn');
+            const birthdaySong = document.getElementById('birthdaySong');
+            
+            // Handle login
+            loginBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                let isValid = true;
+                
+                // Basic validation
+                if (!usernameInput.value.trim()) {
+                    usernameError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    usernameError.style.display = 'none';
+                }
+                
+                if (!passwordInput.value.trim()) {
+                    passwordError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    passwordError.style.display = 'none';
+                }
+                
+                if (isValid) {
+                    // Update birthday message with user's name
+                    birthdayTitle.textContent = `Happy Birthday, ${usernameInput.value.trim()}!`;
+                    
+                    // Hide login form and show birthday page
+                    loginForm.style.transform = 'translateY(-100%)';
+                    setTimeout(() => {
+                        birthdayPage.classList.add('active');
+                        createHearts();
+                        
+                        // Auto-play music after a short delay
+                        setTimeout(() => {
+                            birthdaySong.play().catch(e => {
+                                console.log("Autoplay prevented. User needs to interact first.");
+                            });
+                        }, 1000);
+                    }, 500);
+                }
+            });
+            
+            // Handle logout
+            logoutBtn.addEventListener('click', function() {
+                birthdayPage.classList.remove('active');
+                // Pause music when logging out
+                birthdaySong.pause();
+                setTimeout(() => {
+                    loginForm.style.transform = 'translateY(0)';
+                    usernameInput.value = '';
+                    passwordInput.value = '';
+                    
+                    // Reset cards to front face
+                    cards.forEach(card => {
+                        card.classList.remove('flipped');
+                    });
+                }, 500);
+            });
+            
+            // Add click event to cards for flipping
+            cards.forEach(card => {
+                card.addEventListener('click', function() {
+                    this.classList.toggle('flipped');
+                });
+            });
+            
+            // Music control buttons
+            playBtn.addEventListener('click', function() {
+                birthdaySong.play();
+            });
+            
+            pauseBtn.addEventListener('click', function() {
+                birthdaySong.pause();
+            });
+            
+            // Create floating hearts animation
+            function createHearts() {
+                // Clear existing hearts
+                heartsContainer.innerHTML = '';
+                
+                // Create new hearts
+                for (let i = 0; i < 15; i++) {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.innerHTML = '<i class="fas fa-heart"></i>';
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                    heart.style.animationDelay = (Math.random() * 2) + 's';
+                    
+                    heartsContainer.appendChild(heart);
+                }
+            }
+            
+            // Adjust layout on window resize
+            window.addEventListener('resize', function() {
+                // Reset hearts on resize
+                createHearts();
+            });
+        });
+    </script>
+</body>
+  </html>
